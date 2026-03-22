@@ -1,38 +1,69 @@
 # LLM Observability Agent (LangGraph)
 
-Small **LangGraph** pipeline: mock log fetch → **analyze** → **root cause** → **suggested action** → optional **Slack**.
+A small **LangGraph** demo for **log-style signals → LLM triage**: fetch (mock) logs → **summarize** → **root cause** → **suggested fix** → optional **Slack** notification.
 
-- **OpenAI** if `OPENAI_API_KEY` is set (default model `gpt-4o-mini`).
-- Otherwise **Ollama** at `OLLAMA_BASE_URL` with `OLLAMA_MODEL` (default `codellama:latest`).
-- If the primary LLM errors, it **falls back to Ollama**.
+| Mode | Behavior |
+|------|----------|
+| **OpenAI** | Used when `OPENAI_API_KEY` is set (default model `gpt-4o-mini`). |
+| **Ollama** | Used when no OpenAI key — local LLM at `OLLAMA_BASE_URL` / `OLLAMA_MODEL` (default `codellama:latest`). |
+| **Fallback** | If the primary LLM call fails, retries with **Ollama**. |
+
+---
+
+## Security (nothing secret in git)
+
+- **No API keys, tokens, or Slack webhooks are committed.** They belong only in **`.env`** (local).
+- **`.env` is listed in `.gitignore`** — verify before every push: `git status` must not show `.env`.
+- **`.env.example`** only shows variable *names* and safe defaults (localhost Ollama). Copy it to `.env` on your machine; never push `.env`.
+- Optional check: `./scripts/check-before-github-push.sh`
+
+---
 
 ## Prerequisites
 
-- Python **3.10+**
-- For local LLM: [Ollama](https://ollama.com) running and at least one chat model, e.g.  
-  `ollama pull codellama` or `ollama pull llama3`  
-  Set **`OLLAMA_MODEL`** in `.env` to match `ollama list` (e.g. `codellama:latest`, `qwen2.5-coder:1.5b`).
+- **Python 3.10+**
+- For local LLM: [Ollama](https://ollama.com) running and a chat model installed (`ollama list`). Examples: `codellama:latest`, `qwen2.5-coder:1.5b`. Set **`OLLAMA_MODEL`** in `.env` to match.
+
+---
 
 ## Setup
+
+**Option A — standard venv**
 
 ```bash
 cd llm-observability-agent
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env        # optional; edit if using OpenAI or Slack
+cp .env.example .env        # optional; add keys/webhook only locally
 ```
+
+**Option B — [uv](https://docs.astral.sh/uv/)** (if `python3 -m venv` is unavailable)
+
+```bash
+cd llm-observability-agent
+uv venv .venv && source .venv/bin/activate
+uv pip install -r requirements.txt
+cp .env.example .env
+```
+
+**One-shot:** `./setup_and_run.sh` (requires `uv`).
+
+---
 
 ## Run
 
 ```bash
 source .venv/bin/activate
 python agent.py
+# or: python main.py
 ```
 
-- **Slack:** put your webhook in `.env` as `SLACK_WEBHOOK_URL` and set `SLACK_SEND=1` to actually POST. By default it only **prints** the message (safe for local dev).
+- **Slack:** set `SLACK_WEBHOOK_URL` in `.env` and `SLACK_SEND=1` to POST. Otherwise the final message is **printed only** (safe default).
 
-## Env vars
+---
+
+## Environment variables
 
 | Variable | Meaning |
 |----------|---------|
@@ -40,18 +71,33 @@ python agent.py
 | `OPENAI_MODEL` | Default `gpt-4o-mini` |
 | `OLLAMA_BASE_URL` | Default `http://127.0.0.1:11434` |
 | `OLLAMA_MODEL` | Default `codellama:latest` |
-| `SLACK_WEBHOOK_URL` | Incoming webhook URL |
+| `SLACK_WEBHOOK_URL` | Slack Incoming Webhook (local only) |
 | `SLACK_SEND` | `1` / `true` to POST to Slack |
+
+---
+
+## Repository layout
+
+| Path | Purpose |
+|------|---------|
+| `agent.py` | LangGraph nodes + `build_graph()` |
+| `main.py` | CLI entry → `agent.main()` |
+| `requirements.txt` | Dependencies |
+| `setup_and_run.sh` | uv venv + install + run |
+| `docs/GITHUB_PUBLISH.md` | How to push to GitHub |
+| `scripts/check-before-github-push.sh` | Quick secret hygiene check |
+| `.github/ABOUT-github-ui.md` | Copy-paste **Description** + **Topics** for GitHub |
+
+---
 
 ## Publish to GitHub
 
-**Suggested repo name:** `langgraph-observability-agent` (or `llm-observability-agent` to match this folder).
+Suggested repo name: **`langgraph-observability-agent`** (or **`llm-observability-agent`**).
 
-Step-by-step: [`docs/GITHUB_PUBLISH.md`](docs/GITHUB_PUBLISH.md) · About text: [`.github/ABOUT-github-ui.md`](.github/ABOUT-github-ui.md)
+Full steps: [`docs/GITHUB_PUBLISH.md`](docs/GITHUB_PUBLISH.md) · About box text: [`.github/ABOUT-github-ui.md`](.github/ABOUT-github-ui.md)
 
-Do **not** commit `.env` (it’s gitignored).
+---
 
-## Layout
+## License
 
-- `agent.py` — graph + nodes
-- `requirements.txt` — dependencies
+[MIT](LICENSE)
