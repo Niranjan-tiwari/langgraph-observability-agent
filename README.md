@@ -3,7 +3,7 @@
 Small **LangGraph** pipeline: mock log fetch → **analyze** → **root cause** → **suggested action** → optional **Slack**.
 
 - **OpenAI** if `OPENAI_API_KEY` is set (default model `gpt-4o-mini`).
-- Otherwise **Ollama** at `OLLAMA_BASE_URL` with `OLLAMA_MODEL` (default `llama3`).
+- Otherwise **Ollama** at `OLLAMA_BASE_URL` with `OLLAMA_MODEL` (default `codellama:latest`).
 - If the primary LLM errors, it **falls back to Ollama**.
 
 ## Prerequisites
@@ -43,9 +43,13 @@ python agent.py
 | `SLACK_WEBHOOK_URL` | Incoming webhook URL |
 | `SLACK_SEND` | `1` / `true` to POST to Slack |
 
-## GitHub later
+## Publish to GitHub
 
-Do **not** commit `.env`. This repo includes `.gitignore` for it. Push when ready after copying `.env.example` for others.
+**Suggested repo name:** `langgraph-observability-agent` (or `llm-observability-agent` to match this folder).
+
+Step-by-step: [`docs/GITHUB_PUBLISH.md`](docs/GITHUB_PUBLISH.md) · About text: [`.github/ABOUT-github-ui.md`](.github/ABOUT-github-ui.md)
+
+Do **not** commit `.env` (it’s gitignored).
 
 ## Layout
 
